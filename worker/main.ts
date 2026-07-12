@@ -11,13 +11,14 @@
  * Deploy:       deployctl deploy --prod main.ts   (or connect the GitHub repo)
  */
 
+import randomWords from "npm:random-words";
+
 const kv = await Deno.openKv();
 
 // Deno KV caps a single value at 64 KiB, so we keep the encrypted JSON under
 // that. A curated handoff is far smaller; oversized ones are rejected clearly.
 const MAX_BYTES = 60_000;
 const TTL_MS = 1000 * 60 * 60 * 24; // 24h
-const ID_BYTES = 16;
 
 Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
@@ -71,9 +72,9 @@ function isPayload(x: unknown): boolean {
 }
 
 function randomId(): string {
-  const bytes = new Uint8Array(ID_BYTES);
-  crypto.getRandomValues(bytes);
-  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const [a, b] = randomWords.generate(2) as [string, string];
+  const num = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+  return `${a}-${num}-${b}`;
 }
 
 function json(body: unknown, status = 200): Response {
