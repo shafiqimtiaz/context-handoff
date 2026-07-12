@@ -307,7 +307,7 @@ async function promptSections(p: Prompter): Promise<ManualSections> {
   for (const [key, label] of fields) {
     const value = await p.text({ message: label, placeholder: "(optional, Enter to skip)" });
     if (isCancelValue(value)) throw new CancelledError();
-    if (value.trim()) sections[key] = value.trim();
+    if (typeof value === "string" && value.trim()) sections[key] = value.trim();
   }
   return sections;
 }
@@ -380,5 +380,8 @@ function preview(content: string): string {
 }
 
 function isCancelValue(v: unknown): boolean {
-  return typeof v === "string" && v === "clack:cancel";
+  // clack signals cancellation with a Symbol, not the string "clack:cancel".
+  // Guard both the legacy string form and the actual symbol so Ctrl-C is
+  // caught correctly throughout the flow.
+  return typeof v === "symbol" || (typeof v === "string" && v === "clack:cancel");
 }

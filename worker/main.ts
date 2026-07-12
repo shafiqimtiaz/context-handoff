@@ -11,7 +11,7 @@
  * Deploy:       deployctl deploy --prod main.ts   (or connect the GitHub repo)
  */
 
-import randomWords from "npm:random-words";
+import { generate } from "npm:random-words";
 
 const kv = await Deno.openKv();
 
@@ -72,7 +72,7 @@ function isPayload(x: unknown): boolean {
 }
 
 function randomId(): string {
-  const [a, b] = randomWords.generate(2) as [string, string];
+  const [a, b] = generate(2) as [string, string];
   const num = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
   return `${a}-${num}-${b}`;
 }
