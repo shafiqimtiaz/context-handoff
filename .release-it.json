@@ -1,7 +1,7 @@
 {
   "git": {
     "commitMessage": "Release ${version}",
-    "tagName": "${version}"
+    "tag": false
   },
   "github": {
     "release": false
